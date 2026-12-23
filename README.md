@@ -1,30 +1,191 @@
-# Doodle Dash (skribbl.io clone)
-**Live URL:** _add your Netlify URL here after deploying_
+# 🎨 Doodle Dash
 
-## Run locally (Node 18+)
-    cd server && npm install && npm start      # http://localhost:3001
-    cd client && npm install && npm run dev    # http://localhost:5173
+> A real-time multiplayer drawing and guessing game inspired by skribbl.io.
+> **Draw it badly. Guess it fast.**
 
-## Deploy
-Netlify cannot host a long-running WebSocket server, so the app is split.
-1. Push to GitHub.
-2. Render > New Web Service: root `server`, build `npm install`, start `npm start`.
-3. Netlify > import the repo (netlify.toml is used). Set `VITE_SERVER_URL` to the Render URL, then deploy.
-4. On Render set `CLIENT_URL` to the Netlify URL (no trailing slash).
+## 🚀 Live Demo
 
-Render's free tier sleeps when idle, so the first connection can be slow.
+**https://doodle-dash-4jbz.onrender.com/**
 
-## Architecture
-    React (Netlify) <-- Socket.IO --> Express server (Render) > Room > Player
-- **Server is the authority** for turns, timer, scores and words. Guessers never receive the word.
-- **Phases:** lobby > choosing > drawing > round_end > (next turn) > game_over.
-- **Drawing:** pointer events are scaled to 800x600, sent as draw_start/move/end, stored as strokes, and broadcast as draw_data to everyone (drawer included, so all canvases match). Undo and clear resend the stroke list; late joiners get it too.
-- **Matching:** trimmed, spaces collapsed, case-insensitive, exact. One-letter misses get a private "close" hint; partial words do not score.
-- **Scoring:** 100 + up to 400 for speed, minus 30 per earlier solver (min 50). Drawer earns points / (players - 1) per solver.
-- **OOP:** `Room` owns participants, game state and broadcasting; `Player` holds per-user state.
+⏳ Hosted on Render’s free plan. After 15 idle minutes the server sleeps, so the first visit can take about a minute.
 
-## Events added to the suggested list
-`ready`, `kick`, `votekick`, `leave_room`, `sync_canvas`, `tick`, `canvas_sync`.
+---
 
-## Limits
-State is in memory (one server instance). A refresh leaves the room. A kick ban is tied to the browser tab, so it is easy to bypass.
+## ✨ Features
+
+- 🏠 Public and private rooms, joined by code or invite link
+- ⚙️ Host settings: players (2–20), rounds (2–10), draw time (15–240 s), word choices (1–5), hints (0–5)
+- ✏️ Real-time canvas with colors, brush sizes, eraser, undo and clear
+- 💬 Guessing and chat, with private “close guess” alerts
+- 🔤 Word modes (normal, hidden, combination), categories and custom words
+- 🏆 Speed-based scoring, leaderboard and winner screen
+- 🛡️ Host kick and player votekick
+- 🔄 30-second window to rejoin after a refresh or dropped connection
+- 📱 Responsive layout with mouse and touch drawing
+
+## 🧰 Tech Stack
+
+| Layer        | Technology                              |
+| ------------ | --------------------------------------- |
+| 🗣️ Languages | JavaScript (ES modules, JSX), HTML, CSS |
+| 🖥️ Frontend  | React 18, Vite 6, HTML5 Canvas          |
+| ⚙️ Backend   | Node.js, Express 4                      |
+| 🔌 Real-time | Socket.IO 4 (WebSockets)                |
+| 🧪 Testing   | Node’s built-in test runner             |
+| ☁️ Hosting   | Render (single web service)             |
+
+---
+
+## 🏁 Getting Started
+
+**Prerequisites:** Node.js 18 or newer, npm and Git.
+
+### 🍴 Fork and clone
+
+1. Click **Fork** at the top of [the repository](https://github.com/mohdmaazgani/doodle-dash).
+2. Clone your fork:
+
+```bash
+git clone https://github.com/YOUR-USERNAME/doodle-dash.git
+cd doodle-dash
+```
+
+### 💻 Run in development (two terminals)
+
+```bash
+# Terminal 1: server on http://localhost:3001
+cd server
+npm install
+npm start
+```
+
+```bash
+# Terminal 2: client on http://localhost:5173
+cd client
+npm install
+npm run dev
+```
+
+### 📦 Run the production build (from the root folder)
+
+```bash
+npm run build   # installs dependencies and builds the client
+npm start       # serves the game on http://localhost:3001
+```
+
+### 🧪 Run the tests
+
+With server dependencies installed, run from the root folder:
+
+```bash
+npm test
+```
+
+The tests cover word matching and scoring, round ending and drawer reconnection.
+
+---
+
+## 🎮 How to Play
+
+1. Enter your name, then create a room or join one.
+2. Share the invite link. Guests press **Ready** and the host starts.
+3. The drawer picks a word and draws it.
+4. Everyone else types guesses. Faster correct guesses earn more.
+5. The highest score after the last round wins.
+
+---
+
+## 🏗️ Architecture
+
+```
+Browser (React + Canvas)
+        ⇅  Socket.IO
+Express server → MessageHandler → Room → Game
+                                   ↓       ↓
+                                 Player  rules.js
+```
+
+| Class / module   | Responsibility                                                    |
+| ---------------- | ----------------------------------------------------------------- |
+| `MessageHandler` | One per connection: routes events, manages sessions and rejoining |
+| `Room`           | Players, settings, chat, votes and state broadcasting             |
+| `Game`           | Turns, timer, hints, scoring and strokes                          |
+| `Player`         | Per-player state                                                  |
+| `rules.js`       | Pure helpers for cleaning input, matching and points              |
+
+### 📁 Folder Structure
+
+```
+doodle-dash/
+├── package.json          # root build, start and test scripts
+├── README.md
+├── server/
+│   ├── index.js          # Express + Socket.IO entry point
+│   ├── handler.js        # MessageHandler
+│   ├── room.js           # Room and Player
+│   ├── game.js           # Game
+│   ├── rules.js          # matching and scoring helpers
+│   ├── words.js          # categorized word list
+│   ├── game.test.js      # automated tests
+│   └── package.json
+└── client/
+    ├── index.html
+    ├── vite.config.js
+    ├── package.json
+    └── src/
+        ├── main.jsx      # home, lobby and game screens
+        ├── Canvas.jsx    # drawing and stroke rendering
+        └── style.css
+```
+
+### 🖌️ How drawing syncs
+
+Pointer positions are scaled to a fixed 800×600 space and sent as `draw_start`, `draw_move` and `draw_end`. The server checks that the sender is the drawer, stores the stroke and broadcasts `draw_data` to the whole room. Undo, clear and late joins redraw from the stored strokes.
+
+### 🔁 Game flow
+
+`lobby → choosing → drawing → round_end → next turn … → game_over`
+
+The server controls turns, timing and scores. The secret word is sent only to the drawer and to players who have guessed it, until the round ends.
+
+### 🎯 Matching and scoring
+
+- Guesses ignore capitals and extra spaces; partial words don’t score.
+- Guesser: 100 plus up to 400 for speed, minus 30 per earlier solver (minimum 50).
+- Drawer: the guesser’s points divided by the number of other players, per correct guess.
+
+### 📡 Socket Events
+
+| Area    | Client → Server                                                                               | Server → Client                                               |
+| ------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Room    | `create_room`, `join_room`, `rejoin`, `leave_room`, `ready`, `start_game`, `kick`, `votekick` | `player_joined`, `player_left`, `kicked`, `replaced`          |
+| Game    | `word_chosen`                                                                                 | `game_state`, `round_start`, `tick`, `round_end`, `game_over` |
+| Drawing | `draw_start`, `draw_move`, `draw_end`, `draw_undo`, `canvas_clear`, `sync_canvas`             | `draw_data`, `canvas_sync`                                    |
+| Chat    | `guess`, `chat`                                                                               | `guess_result`, `chat_message`                                |
+
+---
+
+## ☁️ Deployment (Render)
+
+| Setting        | Value           |
+| -------------- | --------------- |
+| Language       | Node            |
+| Root Directory | _(empty)_       |
+| Build Command  | `npm run build` |
+| Start Command  | `npm start`     |
+
+No environment variables are required. Express serves the built client and the WebSocket server from one URL.
+
+## ⚠️ Known Limitations
+
+- Game state is held in memory, so a server restart clears all rooms.
+- It runs as a single instance.
+- Kick bans are tied to a browser tab.
+
+## 🔮 Future Improvements
+
+Spectator mode, round replay, avatar selection and word lists in more languages.
+
+## 👤 Author
+
+[mohdmaazgani](https://github.com/mohdmaazgani)
