@@ -1,0 +1,386 @@
+:root {
+  --ink: #1c2340;
+  --blue: #3b50d6;
+  --sun: #ffd60a;
+  --paper: #eef3ff;
+  --line: #cfdaf7;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    500 15px Nunito,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper) linear-gradient(var(--line) 1px, transparent 1px) 0
+    0/24px 24px;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+}
+h1,
+h2 {
+  font-family: "Gochi Hand", cursive;
+  margin: 0;
+}
+h1 {
+  font-size: clamp(3.5rem, 12vw, 7rem);
+  color: var(--blue);
+  transform: rotate(-2deg);
+}
+h2 {
+  font-size: 2rem;
+}
+input,
+select,
+button {
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  font-weight: 800;
+}
+button:disabled {
+  opacity: 0.4;
+}
+.main {
+  background: var(--sun);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.home {
+  max-width: 820px;
+  margin: auto;
+  padding: 24px;
+  text-align: center;
+}
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 20px;
+  text-align: left;
+  align-items: start;
+  margin-top: 20px;
+}
+section,
+aside,
+.players li,
+header {
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+}
+section {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+label {
+  display: grid;
+  gap: 2px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+}
+.game {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 270px;
+  gap: 14px;
+  max-width: 1280px;
+  margin: auto;
+  padding: 14px;
+  align-items: start;
+}
+header {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+}
+header strong {
+  font-size: 1.6rem;
+  letter-spacing: 0.2em;
+  white-space: pre;
+}
+.time {
+  font-size: 1.5rem;
+  color: var(--blue);
+}
+.players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.players li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 7px;
+}
+.players li.got {
+  background: #c9f5d4;
+}
+.players small {
+  display: block;
+}
+.players button {
+  margin-left: auto;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+.stage {
+  position: relative;
+}
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 var(--blue);
+}
+canvas.pen {
+  touch-action: none;
+  cursor: crosshair;
+}
+.overlay {
+  position: absolute;
+  inset: 3px;
+  border-radius: 11px;
+  background: #fffffff0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  overflow: auto;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.swatch {
+  width: 32px;
+  height: 32px;
+}
+.tools .on {
+  outline: 3px solid var(--blue);
+}
+.tools i {
+  display: block;
+  background: var(--ink);
+  border-radius: 50%;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  height: 520px;
+  padding: 8px;
+  gap: 8px;
+}
+.log {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.log p {
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+}
+.good {
+  color: #137a35;
+  font-weight: 800;
+}
+.warn {
+  color: #a15c00;
+}
+form input {
+  width: 100%;
+}
+@media (max-width: 860px) {
+  .cols,
+  .game {
+    grid-template-columns: 1fr;
+  }
+  .stage {
+    order: -1;
+  }
+  header {
+    order: -2;
+    flex-wrap: wrap;
+  }
+  aside {
+    height: 300px;
+  }
+}
+.home {
+  position: relative;
+}
+.home > input {
+  display: block;
+  margin: auto;
+}
+.home > .err {
+  display: block;
+}
+.err {
+  color: #d11a2a;
+  font-weight: 800;
+  font-size: 13px;
+}
+[aria-invalid="true"] {
+  border-color: #d11a2a;
+  background: #fff0f1;
+}
+h1 span {
+  display: inline-block;
+  white-space: pre;
+  animation: hop 2.4s ease-in-out infinite;
+}
+@keyframes hop {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-12px) rotate(4deg);
+  }
+}
+.doodles {
+  position: absolute;
+  inset: 10px 0 auto;
+  width: 100%;
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 4;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.doodles path {
+  stroke-dasharray: 1;
+  animation: ink 3s ease forwards;
+}
+@keyframes ink {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.rules {
+  margin-top: 24px;
+  text-align: left;
+}
+.rules p,
+.rules ol,
+.rules ul {
+  margin: 0;
+  line-height: 1.7;
+}
+.confetti {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  animation: fall 2.5s ease-in forwards;
+}
+@keyframes fall {
+  to {
+    top: 105%;
+    transform: rotate(540deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  h1 span,
+  .doodles path,
+  .confetti {
+    animation: none;
+  }
+  .confetti {
+    display: none;
+  }
+}
+button {
+  transition: transform 0.12s;
+}
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+button:active {
+  transform: translateY(1px);
+}
+.time.low {
+  color: #d11a2a;
+  animation: pulse 1s infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.banner {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  margin: 0;
+  padding: 8px 14px;
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  font-weight: 800;
+}
+.players li,
+.log p {
+  animation: pop 0.25s ease-out;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
