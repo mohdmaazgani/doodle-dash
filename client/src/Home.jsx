@@ -4,12 +4,34 @@ import { nudge, Err } from "./ui.jsx";
 import Rules from "./Rules.jsx";
 
 const invite = new URLSearchParams(location.search).get("room") || "";
+// key, label, min, max, placeholder, help text
 const FIELDS = [
-  ["maxPlayers", "Players", 2, 20],
-  ["rounds", "Rounds", 2, 10],
-  ["drawTime", "Draw time (s)", 15, 240],
-  ["wordCount", "Word choices", 1, 5],
-  ["hints", "Hints", 0, 5],
+  ["maxPlayers", "Players", 2, 20, "Enter 2 to 20", "How many people can join"],
+  ["rounds", "Rounds", 2, 10, "Enter 2 to 10", "Everyone draws once per round"],
+  [
+    "drawTime",
+    "Draw time",
+    15,
+    240,
+    "Enter 15 to 240",
+    "Seconds for each drawing",
+  ],
+  [
+    "wordCount",
+    "Word choices",
+    1,
+    5,
+    "Enter 1 to 5",
+    "Words the drawer picks from",
+  ],
+  [
+    "hints",
+    "Hints",
+    0,
+    5,
+    "Enter 0 to 5",
+    "Letters revealed, 0 turns hints off",
+  ],
 ];
 
 export default function Home({ error, setError }) {
@@ -17,11 +39,11 @@ export default function Home({ error, setError }) {
     [code, setCode] = useState(invite),
     [bad, setBad] = useState({});
   const [s, set] = useState({
-    maxPlayers: 8,
-    rounds: 3,
-    drawTime: 80,
-    wordCount: 3,
-    hints: 2,
+    maxPlayers: "",
+    rounds: "",
+    drawTime: "",
+    wordCount: "",
+    hints: "",
     wordMode: "normal",
     category: "all",
     isPrivate: true,
@@ -40,7 +62,7 @@ export default function Home({ error, setError }) {
           s[k] < min ||
           s[k] > max
         )
-          b[k] = `Use ${min} to ${max}.`;
+          b[k] = `Please enter ${min} to ${max}.`;
       });
     setBad(b);
     setError("");
@@ -91,7 +113,7 @@ export default function Home({ error, setError }) {
       <p>Draw it badly. Guess it fast.</p>
       {field("name", {
         "aria-label": "Your name",
-        placeholder: "Your name",
+        placeholder: "Enter your name",
         maxLength: 16,
         value: name,
         onChange: (e) => {
@@ -104,7 +126,7 @@ export default function Home({ error, setError }) {
           <h2>Join a game</h2>
           {field("code", {
             "aria-label": "Room code",
-            placeholder: "Room code",
+            placeholder: "Enter the 6-character room code",
             value: code,
             onChange: (e) => {
               setCode(e.target.value);
@@ -127,16 +149,18 @@ export default function Home({ error, setError }) {
         <section>
           <h2>Host a game</h2>
           <div className="grid">
-            {FIELDS.map(([k, label, min, max]) => (
+            {FIELDS.map(([k, label, min, max, placeholder, help]) => (
               <label key={k}>
                 {label}
                 {field(k, {
                   type: "number",
                   min,
                   max,
+                  placeholder,
                   value: s[k],
                   onChange: (e) => set({ ...s, [k]: e.target.value }),
                 })}
+                <small>{help}</small>
               </label>
             ))}
             {select("wordMode", "Word mode", [
@@ -154,7 +178,7 @@ export default function Home({ error, setError }) {
           </div>
           <input
             aria-label="Custom words"
-            placeholder="Extra words, comma separated"
+            placeholder="Optional: add your own words, comma separated"
             value={s.customWords}
             onChange={(e) => set({ ...s, customWords: e.target.value })}
           />

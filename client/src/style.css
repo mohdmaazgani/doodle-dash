@@ -384,3 +384,27 @@ button:active {
     transition: none !important;
   }
 }
+.home > input {
+  width: min(100%, 280px);
+}
+label small {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.doodles {
+  left: -25%;
+  width: 150%;
+}
+@media (max-width: 1240px) {
+  .doodles {
+    display: none;
+  }
+}
+.grid label {
+  align-content: start;
+}
+.grid input,
+.grid select {
+  width: 100%;
+  height: 44px;
+}
