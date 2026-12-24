@@ -30,7 +30,7 @@ export class Room {
       wordMode: ["normal", "hidden", "combination"].includes(s.wordMode)
         ? s.wordMode
         : "normal",
-      category: WORDS[s.category] ? s.category : "all",
+      category: Object.hasOwn(WORDS, s.category) ? s.category : "all",
       customWords: String(s.customWords ?? "")
         .split(",")
         .map((w) => clean(w, 30).toLowerCase())

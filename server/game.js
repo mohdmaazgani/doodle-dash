@@ -33,7 +33,10 @@ export class Game {
   start() {
     if (this.room.players.size < 2)
       return "You need at least 2 players. Share the invite link.";
-    if (this.room.list().some((p) => p.id !== this.room.hostId && !p.ready))
+    if (
+      this.phase === "lobby" &&
+      this.room.list().some((p) => p.id !== this.room.hostId && !p.ready)
+    )
       return "Waiting for everyone to ready up.";
     this.reset();
     this.room.list().forEach((p) => (p.score = 0));

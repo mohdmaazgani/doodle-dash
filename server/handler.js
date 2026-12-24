@@ -72,8 +72,12 @@ export class MessageHandler {
     const open = ["create_room", "join_room", "rejoin"]; // allowed outside a room
     for (const [ev, fn] of Object.entries(events))
       socket.on(ev, (data, ack) => {
-        if (open.includes(ev) || this.me)
+        if (!open.includes(ev) && !this.me) return;
+        try {
           fn.call(this, data ?? {}, typeof ack === "function" ? ack : () => {});
+        } catch (err) {
+          console.error(ev, err.message);
+        } // bad input must not crash the server
       });
     socket.on("disconnect", () => {
       const s = sessions.get(this.token);
