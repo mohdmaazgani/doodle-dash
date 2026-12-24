@@ -7,8 +7,6 @@
 
 **https://doodle-dash-4jbz.onrender.com/**
 
-⏳ Hosted on Render’s free plan. After 15 idle minutes the server sleeps, so the first visit can take about a minute.
-
 ---
 
 ## ✨ Features
@@ -113,6 +111,17 @@ Express server → MessageHandler → Room → Game
 | `Player`         | Per-player state                                                  |
 | `rules.js`       | Pure helpers for cleaning input, matching and points              |
 
+### 🧩 Client components
+
+```
+main.jsx ── useGame.js ── socket.js
+   ├── Home.jsx ── Rules.jsx
+   └── Game.jsx
+         ├── PlayerList.jsx
+         ├── Stage.jsx ── Canvas.jsx
+         └── Chat.jsx
+```
+
 ### 📁 Folder Structure
 
 ```
@@ -133,8 +142,17 @@ doodle-dash/
     ├── vite.config.js
     ├── package.json
     └── src/
-        ├── main.jsx      # home, lobby and game screens
-        ├── Canvas.jsx    # drawing and stroke rendering
+        ├── main.jsx        # entry point: shows Home or Game
+        ├── Home.jsx        # name, join and create-room screen
+        ├── Rules.jsx       # how to play and rules
+        ├── Game.jsx        # game layout and top bar
+        ├── Stage.jsx       # canvas area, lobby, word choice, results
+        ├── Canvas.jsx      # drawing tools and stroke rendering
+        ├── PlayerList.jsx  # scores, kick and vote out
+        ├── Chat.jsx        # messages and guess input
+        ├── useGame.js      # server-driven game state
+        ├── socket.js       # Socket.IO connection
+        ├── ui.jsx          # shake animation and error message
         └── style.css
 ```
 
