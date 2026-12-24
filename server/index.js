@@ -12,4 +12,8 @@ app.use(
   express.static(fileURLToPath(new URL("../client/dist", import.meta.url))),
 );
 io.on("connection", (socket) => new MessageHandler(io, socket));
-http.listen(process.env.PORT || 3001, () => console.log("server ready"));
+http.keepAliveTimeout = 120000;
+http.headersTimeout = 121000;
+http.listen(process.env.PORT || 3001, "0.0.0.0", () =>
+  console.log("server ready"),
+);
